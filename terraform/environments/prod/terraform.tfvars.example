@@ -1,0 +1,13 @@
+oci_profile    = "TERRAFORM"
+region         = "eu-frankfurt-1"
+compartment_id = "REPLACE_ME"
+project_name   = "group107"
+environment    = "prod"
+vcn_cidr       = "10.20.0.0/16"
+
+subnet_cidrs = {
+  public_lb        = "10.20.1.0/24"
+  private_api      = "10.20.2.0/24"
+  private_workers  = "10.20.10.0/24"
+  private_database = "10.20.20.0/24"
+}
