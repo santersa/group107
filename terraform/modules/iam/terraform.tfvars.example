@@ -1,0 +1,4 @@
+tenancy_ocid = "ocid1.tenancy.oc1..aaaaaaaatsul2qur7kva5qu4s56rmmdt5uavf2a3ecw2jqdi6wxvozfeanta"
+oci_profile  = "TERRAFORM"
+region       = "eu-frankfurt-1"
+project_name = "GROUP107"
