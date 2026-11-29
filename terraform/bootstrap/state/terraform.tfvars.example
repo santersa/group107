@@ -1,0 +1,5 @@
+oci_profile  = "TERRAFORM"
+region       = "eu-frankfurt-1"
+tenancy_ocid = "ocid1.tenancy.oc1..REPLACE_ME"
+bucket_name  = "group107-terraform-state"
+project_name = "group107"
