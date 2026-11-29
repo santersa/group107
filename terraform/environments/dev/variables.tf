@@ -41,3 +41,31 @@ variable "subnet_cidrs" {
     private_database = string
   })
 }
+
+variable "kubernetes_version" {
+  type = string
+}
+
+variable "cluster_type" {
+  type = string
+}
+
+variable "node_shape" {
+  type = string
+}
+
+variable "node_count" {
+  type = number
+}
+
+variable "node_ocpus" {
+  type = number
+}
+
+variable "node_memory_gbs" {
+  type = number
+}
+
+variable "node_boot_volume_gbs" {
+  type = number
+}
