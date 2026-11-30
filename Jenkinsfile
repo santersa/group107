@@ -154,6 +154,29 @@ pipeline {
             }
         }
 
+        stage('Terraform Security and Lint') {
+            steps {
+                sh '''
+                    set -eu
+
+                    echo "=== TFLint initialization ==="
+                    tflint --init --config="$PWD/.tflint.hcl"
+
+                    echo "=== TFLint validation ==="
+                    tflint --recursive \
+                        --chdir=terraform \
+                        --config="$PWD/.tflint.hcl"
+
+                    echo "=== Checkov security scan ==="
+                    checkov \
+                        --directory terraform/ \
+                        --framework terraform \
+                        --compact \
+                        --quiet
+                '''
+            }
+        }
+
         stage('Helm Validation') {
             steps {
                 sh '''

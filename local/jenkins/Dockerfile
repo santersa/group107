@@ -6,6 +6,8 @@ ARG TERRAFORM_VERSION=1.17.2
 ARG HELM_VERSION=4.3.2
 ARG KUBECTL_VERSION=1.34.0
 ARG OCI_CLI_VERSION=3.97.1
+ARG TFLINT_VERSION=0.66.0
+ARG CHECKOV_VERSION=3.4.12
 
 RUN apt-get update && apt-get install -y \
     curl \
@@ -86,5 +88,19 @@ RUN curl -fsSL \
     https://dl.k8s.io/release/v${OKE_KUBECTL_VERSION}/bin/linux/amd64/kubectl \
     -o /usr/local/bin/kubectl-oke \
     && chmod +x /usr/local/bin/kubectl-oke
+
+# TFLint
+RUN curl -fsSL \
+    https://github.com/terraform-linters/tflint/releases/download/v${TFLINT_VERSION}/tflint_linux_amd64.zip \
+    -o /tmp/tflint.zip \
+    && unzip /tmp/tflint.zip -d /usr/local/bin \
+    && chmod +x /usr/local/bin/tflint \
+    && rm /tmp/tflint.zip
+
+# Checkov
+RUN python3 -m venv /opt/checkov \
+    && /opt/checkov/bin/pip install --no-cache-dir \
+       checkov==${CHECKOV_VERSION} \
+    && ln -s /opt/checkov/bin/checkov /usr/local/bin/checkov
 
 USER jenkins
