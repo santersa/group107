@@ -61,3 +61,8 @@ ingress:
 externalSecret:
   enabled: false
   name: group107-app-secret
+
+serviceAccount:
+  create: false
+  name: group107-app
+  automount: false

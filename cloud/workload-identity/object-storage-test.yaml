@@ -1,0 +1,41 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: object-storage-test
+  namespace: prod
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 120
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      serviceAccountName: group107-app
+      automountServiceAccountToken: true
+      restartPolicy: Never
+
+      containers:
+        - name: oci-cli
+          image: ghcr.io/oracle/oci-cli:20261104@sha256:9ecc89fffd09be2c9e1039132112f18b2ca1c9bf09bf01744070c1c42f6d848b
+          command:
+            - oci
+
+          args:
+            - os
+            - object
+            - list
+            - --auth
+            - oke_workload_identity
+            - --region
+            - eu-frankfurt-1
+            - --namespace-name
+            - fruqpw79xfgt
+            - --bucket-name
+            - group107-prod-app-data
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

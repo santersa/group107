@@ -70,3 +70,11 @@ module "vault" {
   project_name   = var.project_name
   environment    = var.environment
 }
+
+module "object_storage" {
+  source = "../../modules/object-storage"
+
+  compartment_id = var.compartment_id
+  project_name   = var.project_name
+  environment    = var.environment
+}

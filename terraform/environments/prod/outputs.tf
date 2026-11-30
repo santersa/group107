@@ -63,3 +63,11 @@ output "vault_key_id" {
 output "vault_management_endpoint" {
   value = module.vault.management_endpoint
 }
+
+output "object_storage_bucket_name" {
+  value = module.object_storage.bucket_name
+}
+
+output "object_storage_namespace" {
+  value = module.object_storage.namespace
+}

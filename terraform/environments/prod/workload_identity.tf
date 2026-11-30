@@ -13,3 +13,19 @@ resource "oci_identity_policy" "external_secrets" {
     ManagedBy   = "Terraform"
   }
 }
+
+resource "oci_identity_policy" "app_object_storage" {
+  compartment_id = var.compartment_id
+  name           = "${var.project_name}-PROD-App-Storage-Policy"
+  description    = "Allow application to access its Object Storage bucket"
+
+  statements = [
+    "Allow any-user to read objects in compartment id ${var.compartment_id} where all {request.principal.type = 'workload', request.principal.namespace = 'prod', request.principal.service_account = 'group107-app', request.principal.cluster_id = '${module.oke.cluster_id}', target.bucket.name = '${module.object_storage.bucket_name}'}"
+  ]
+
+  freeform_tags = {
+    Project     = var.project_name
+    Environment = var.environment
+    ManagedBy   = "Terraform"
+  }
+}
