@@ -14,7 +14,7 @@ pipeline {
     parameters {
         choice(
             name: 'DEPLOY_TARGET',
-            choices: ['LOCAL', 'OCIR'],
+            choices: ['LOCAL', 'OCIR', 'OKE'],
             description: 'Select deployment target'
         )
         booleanParam(
@@ -111,7 +111,7 @@ pipeline {
         stage('Publish to OCIR') {
             when {
                 expression {
-                    params.DEPLOY_TARGET == 'OCIR'
+                    params.DEPLOY_TARGET in ['OCIR', 'OKE']
                 }
             }
 
@@ -200,10 +200,39 @@ pipeline {
             }
         }
 
+        stage('Deploy OKE DEV') {
+            when {
+                expression {
+                    params.DEPLOY_TARGET == 'OKE'
+                }
+            }
+
+            steps {
+                withCredentials([
+                    file(
+                        credentialsId: 'oke-dev-kubeconfig',
+                        variable: 'KUBECONFIG'
+                    )
+                ]) {
+                    sh '''
+                        helm upgrade --install dev "$HELM_CHART" \
+                            --namespace dev \
+                            --create-namespace \
+                            -f "$HELM_CHART/values-dev.yaml" \
+                            --set-string image.tag="$IMAGE_TAG" \
+                            --wait --timeout 10m
+
+                        kubectl get pods -n dev
+                    '''
+                }
+            }
+        }
+
         stage('PROD Approval') {
             when {
                 expression {
-                    params.DEPLOY_TARGET == 'LOCAL' && params.DEPLOY_PROD
+                    params.DEPLOY_TARGET in ['LOCAL', 'OKE'] &&
+                    params.DEPLOY_PROD
                 }
             }
 
@@ -237,6 +266,35 @@ pipeline {
                             -f "$HELM_CHART/values-local.yaml" \
                             --set-string image.tag="$IMAGE_TAG" \
                             --wait --timeout 5m
+
+                        kubectl get pods -n prod
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy OKE PROD') {
+            when {
+                expression {
+                    params.DEPLOY_TARGET == 'OKE' &&
+                    params.DEPLOY_PROD
+                }
+            }
+
+            steps {
+                withCredentials([
+                    file(
+                        credentialsId: 'oke-prod-kubeconfig',
+                        variable: 'KUBECONFIG'
+                    )
+                ]) {
+                    sh '''
+                        helm upgrade --install prod "$HELM_CHART" \
+                            --namespace prod \
+                            --create-namespace \
+                            -f "$HELM_CHART/values-prod.yaml" \
+                            --set-string image.tag="$IMAGE_TAG" \
+                            --wait --timeout 10m
 
                         kubectl get pods -n prod
                     '''
