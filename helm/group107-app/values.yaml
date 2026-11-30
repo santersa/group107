@@ -57,3 +57,7 @@ ingress:
     issuerName: ""
     issuerKind: Issuer
     createSelfSignedIssuer: false
+
+externalSecret:
+  enabled: false
+  name: group107-app-secret

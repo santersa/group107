@@ -55,11 +55,19 @@ def deployOKE(String targetEnv) {
                 bash scripts/create-ocir-secret.sh "$TARGET_ENV"
 
                 # Deploy application
-                helm upgrade --install "$TARGET_ENV" "$HELM_CHART" \
-                    --namespace "$TARGET_ENV" \
-                    -f "$HELM_CHART/values-$TARGET_ENV.yaml" \
-                    --set-string image.tag="$IMAGE_TAG" \
-                    --wait --timeout 10m
+		EXTRA_VALUES=()
+
+		if [[ "$TARGET_ENV" == "prod" ]]; then
+		    EXTRA_VALUES+=(
+		        -f "$HELM_CHART/values-oke-prod.yaml"
+		    )
+		fi
+		helm upgrade --install "$TARGET_ENV" "$HELM_CHART" \
+		    --namespace "$TARGET_ENV" \
+		    -f "$HELM_CHART/values-$TARGET_ENV.yaml" \
+		    "${EXTRA_VALUES[@]}" \
+		    --set-string image.tag="$IMAGE_TAG" \
+		    --wait --timeout 10m
 
                 # Verify deployment
                 kubectl-oke rollout status \
@@ -158,6 +166,14 @@ pipeline {
                             -f "$HELM_CHART/values-$environment.yaml" \
                             > /dev/null
                     done
+                    helm lint "$HELM_CHART" \
+                        -f "$HELM_CHART/values-prod.yaml" \
+                        -f "$HELM_CHART/values-oke-prod.yaml"
+
+                    helm template prod "$HELM_CHART" \
+                        -f "$HELM_CHART/values-prod.yaml" \
+                        -f "$HELM_CHART/values-oke-prod.yaml" \
+                        > /dev/null
                 '''
             }
         }

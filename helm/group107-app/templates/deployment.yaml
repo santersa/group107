@@ -51,6 +51,11 @@ spec:
           env:
             - name: APP_ENV
               value: {{ .Values.environment | quote }}
+              {{- if .Values.externalSecret.enabled }}
+              envFrom:
+                - secretRef:
+                    name: {{ .Values.externalSecret.name | quote }}
+              {{- end }}
 
           resources:
             {{- toYaml .Values.resources | nindent 12 }}

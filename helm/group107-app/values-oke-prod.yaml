@@ -1,0 +1,3 @@
+externalSecret:
+  enabled: true
+  name: group107-app-secret
