@@ -17,9 +17,9 @@ resource "oci_containerengine_node_pool" "this" {
   }
 
   node_config_details {
-    size    = var.node_count
-    nsg_ids = [var.workers_nsg_id]
-
+    size                                = var.node_count
+    nsg_ids                             = [var.workers_nsg_id]
+    is_pv_encryption_in_transit_enabled = true
     dynamic "placement_configs" {
       for_each = data.oci_identity_availability_domains.this.availability_domains
 

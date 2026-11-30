@@ -32,6 +32,17 @@ spec:
             - --bucket-name
             - group107-prod-app-data
 
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+
           resources:
             requests:
               cpu: 100m

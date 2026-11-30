@@ -9,6 +9,7 @@ locals {
 }
 
 resource "oci_containerengine_cluster" "this" {
+  #checkov:skip=CKV2_OCI_6:Pod Security Policy was removed in Kubernetes 1.25. Restricted Pod Security Admission is configured during namespace bootstrap.
   compartment_id     = var.compartment_id
   name               = "${local.name_prefix}-oke"
   kubernetes_version = var.kubernetes_version

@@ -45,6 +45,7 @@ locals {
 }
 
 resource "oci_core_network_security_group_security_rule" "tcp_input" {
+  #checkov:skip=CKV_OCI_21:Stateful connection tracking is intentionally enabled.
   for_each = local.tcp_links
 
   network_security_group_id = oci_core_network_security_group.this[each.value.target].id
@@ -65,6 +66,7 @@ resource "oci_core_network_security_group_security_rule" "tcp_input" {
 }
 
 resource "oci_core_network_security_group_security_rule" "tcp_output" {
+  #checkov:skip=CKV2_OCI_2:TCP egress is restricted to explicitly defined destination NSGs.
   for_each = local.tcp_links
 
   network_security_group_id = oci_core_network_security_group.this[each.value.source].id
@@ -85,6 +87,7 @@ resource "oci_core_network_security_group_security_rule" "tcp_output" {
 }
 
 resource "oci_core_network_security_group_security_rule" "lb_public_input" {
+  #checkov:skip=CKV_OCI_21:Stateful tracking is used for public HTTP and HTTPS connections.
   for_each = toset(["80", "443"])
 
   network_security_group_id = oci_core_network_security_group.this["lb"].id
@@ -105,6 +108,8 @@ resource "oci_core_network_security_group_security_rule" "lb_public_input" {
 }
 
 resource "oci_core_network_security_group_security_rule" "workers_internal_input" {
+  #checkov:skip=CKV_OCI_21:Stateful communication between OKE worker nodes.
+  #checkov:skip=CKV2_OCI_2:Internal traffic is restricted to members of the workers NSG.
   network_security_group_id = oci_core_network_security_group.this["workers"].id
 
   direction   = "INGRESS"
@@ -115,6 +120,7 @@ resource "oci_core_network_security_group_security_rule" "workers_internal_input
 }
 
 resource "oci_core_network_security_group_security_rule" "workers_internal_output" {
+  #checkov:skip=CKV2_OCI_2:Internal egress is restricted to members of the workers NSG.
   network_security_group_id = oci_core_network_security_group.this["workers"].id
 
   direction        = "EGRESS"
@@ -125,6 +131,8 @@ resource "oci_core_network_security_group_security_rule" "workers_internal_outpu
 }
 
 resource "oci_core_network_security_group_security_rule" "icmp_input" {
+  #checkov:skip=CKV_OCI_21:Stateful ICMP rules support Path MTU Discovery.
+  #checkov:skip=CKV2_OCI_2:ICMP protocol cannot carry TCP RDP connections.
   for_each = toset(["lb", "api", "workers"])
 
   network_security_group_id = oci_core_network_security_group.this[each.key].id
@@ -142,6 +150,7 @@ resource "oci_core_network_security_group_security_rule" "icmp_input" {
 }
 
 resource "oci_core_network_security_group_security_rule" "icmp_output" {
+  #checkov:skip=CKV2_OCI_2:ICMP protocol cannot carry TCP RDP connections.
   for_each = toset(["lb", "api", "workers"])
 
   network_security_group_id = oci_core_network_security_group.this[each.key].id
@@ -176,6 +185,7 @@ resource "oci_core_network_security_group_security_rule" "api_oci_output" {
 }
 
 resource "oci_core_network_security_group_security_rule" "workers_oci_output" {
+  #checkov:skip=CKV2_OCI_2:Egress is restricted to Oracle Services Network.
   network_security_group_id = oci_core_network_security_group.this["workers"].id
 
   direction        = "EGRESS"
@@ -205,6 +215,7 @@ resource "oci_core_network_security_group_security_rule" "workers_internet_outpu
 }
 
 resource "oci_core_network_security_group_security_rule" "api_client_input" {
+  #checkov:skip=CKV_OCI_21:Stateful Kubernetes API connections from trusted CIDRs.
   for_each = var.api_allowed_cidrs
 
   network_security_group_id = oci_core_network_security_group.this["api"].id
