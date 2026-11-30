@@ -11,7 +11,10 @@ resource "oci_identity_policy" "terraform" {
     "Allow group ${oci_identity_group.terraform.name} to manage autonomous-database-family in compartment id ${oci_identity_compartment.project.id}",
     "Allow group ${oci_identity_group.terraform.name} to manage load-balancers in compartment id ${oci_identity_compartment.project.id}",
     "Allow group ${oci_identity_group.terraform.name} to manage repos in compartment id ${oci_identity_compartment.project.id}",
-    "Allow group ${oci_identity_group.terraform.name} to read instance-images in compartment id ${oci_identity_compartment.project.id}"
+    "Allow group ${oci_identity_group.terraform.name} to read instance-images in compartment id ${oci_identity_compartment.project.id}",
+    "Allow group ${oci_identity_group.terraform.name} to manage vaults in compartment id ${oci_identity_compartment.project.id}",
+    "Allow group ${oci_identity_group.terraform.name} to manage keys in compartment id ${oci_identity_compartment.project.id}",
+    "Allow group ${oci_identity_group.terraform.name} to manage secret-family in compartment id ${oci_identity_compartment.project.id}"
   ]
 
   freeform_tags = {

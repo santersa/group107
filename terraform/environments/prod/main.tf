@@ -63,3 +63,10 @@ module "registry" {
   repository_name = "app"
 }
 
+module "vault" {
+  source = "../../modules/vault"
+
+  compartment_id = var.compartment_id
+  project_name   = var.project_name
+  environment    = var.environment
+}

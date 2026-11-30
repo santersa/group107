@@ -52,3 +52,14 @@ output "registry_repository_name" {
   value       = module.registry.repository_name
 }
 
+output "vault_id" {
+  value = module.vault.vault_id
+}
+
+output "vault_key_id" {
+  value = module.vault.key_id
+}
+
+output "vault_management_endpoint" {
+  value = module.vault.management_endpoint
+}
