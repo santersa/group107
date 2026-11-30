@@ -25,3 +25,19 @@ output "oke_node_image_name" {
 output "oke_kubernetes_version" {
   value = module.oke.kubernetes_version
 }
+
+output "database_id" {
+  value = module.database.database_id
+}
+
+output "database_name" {
+  value = module.database.database_name
+}
+
+output "database_private_endpoint" {
+  value = module.database.private_endpoint
+}
+
+output "database_private_ip" {
+  value = module.database.private_endpoint_ip
+}

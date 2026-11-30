@@ -69,3 +69,22 @@ variable "node_memory_gbs" {
 variable "node_boot_volume_gbs" {
   type = number
 }
+
+variable "db_name" {
+  type = string
+}
+
+variable "db_admin_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "db_compute_count" {
+  type    = number
+  default = 2
+}
+
+variable "db_storage_size_gb" {
+  type    = number
+  default = 20
+}
