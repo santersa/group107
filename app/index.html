@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GROUP107 DevOps Project</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: #ffffff;
+            text-align: center;
+            padding-top: 100px;
+        }
+        .environment {
+            font-size: 48px;
+            font-weight: bold;
+            color: ${ENV_COLOR};
+        }
+        #clock {
+            font-size: 32px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>GROUP107 DevOps Project</h1>
+
+    <div class="environment">${APP_ENV}</div>
+
+    <p>Application is running successfully.</p>
+
+    <h2>Kyiv local time</h2>
+    <div id="clock"></div>
+
+    <script>
+        function updateClock() {
+            document.getElementById('clock').textContent =
+                new Date().toLocaleString('en-GB', {
+                    timeZone: 'Europe/Kyiv',
+                    hour12: false
+                });
+        }
+
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>
