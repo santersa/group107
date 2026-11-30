@@ -1,4 +1,81 @@
 
+def deployOKE(String targetEnv) {
+    withCredentials([
+        file(
+            credentialsId: 'oci-config',
+            variable: 'OCI_CONFIG_SECRET'
+        ),
+        file(
+            credentialsId: 'oci-api-key',
+            variable: 'OCI_API_KEY_SECRET'
+        ),
+        file(
+            credentialsId: "oke-${targetEnv}-kubeconfig",
+            variable: 'KUBECONFIG'
+        ),
+        usernamePassword(
+            credentialsId: 'ocir-credentials',
+            usernameVariable: 'OCIR_USERNAME',
+            passwordVariable: 'OCIR_TOKEN'
+        )
+    ]) {
+        withEnv(["TARGET_ENV=${targetEnv}"]) {
+            sh '''#!/bin/bash
+                set -euo pipefail
+                set +x
+                umask 077
+
+                TMP_DIR=$(mktemp -d)
+                trap 'rm -rf "$TMP_DIR"' EXIT
+
+                export OCI_CLI_CONFIG_FILE="$TMP_DIR/oci/config"
+                export OCI_CLI_PROFILE=JENKINS
+                export DOCKER_CONFIG="$TMP_DIR/docker"
+
+                mkdir -p "$TMP_DIR/oci" "$DOCKER_CONFIG"
+
+                # OCI authentication
+                cp "$OCI_API_KEY_SECRET" "$TMP_DIR/oci/api_key.pem"
+
+                sed "s|^key_file=.*|key_file=$TMP_DIR/oci/api_key.pem|" \
+                    "$OCI_CONFIG_SECRET" > "$OCI_CLI_CONFIG_FILE"
+
+                oci os ns get
+
+                # OCIR authentication
+                printf '%s' "$OCIR_TOKEN" | docker login \
+                    "$OCIR_REGISTRY" \
+                    --username "$OCIR_USERNAME" \
+                    --password-stdin
+
+                # Kubernetes connectivity
+                kubectl-oke cluster-info
+
+                # Configure image pull secret
+                bash scripts/create-ocir-secret.sh "$TARGET_ENV"
+
+                # Deploy application
+                helm upgrade --install "$TARGET_ENV" "$HELM_CHART" \
+                    --namespace "$TARGET_ENV" \
+                    --create-namespace \
+                    -f "$HELM_CHART/values-$TARGET_ENV.yaml" \
+                    --set-string image.tag="$IMAGE_TAG" \
+                    --wait --timeout 10m
+
+                # Verify deployment
+                kubectl-oke rollout status \
+                    deployment/"$TARGET_ENV-group107-app" \
+                    --namespace "$TARGET_ENV" \
+                    --timeout=300s
+
+                kubectl-oke get pods -n "$TARGET_ENV"
+            '''
+        }
+    }
+}
+
+
+
 pipeline {
     agent {
         label 'group107'
@@ -251,22 +328,8 @@ pipeline {
             }
 
             steps {
-                withCredentials([
-                    file(
-                        credentialsId: 'oke-dev-kubeconfig',
-                        variable: 'KUBECONFIG'
-                    )
-                ]) {
-                    sh '''
-                        helm upgrade --install dev "$HELM_CHART" \
-                            --namespace dev \
-                            --create-namespace \
-                            -f "$HELM_CHART/values-dev.yaml" \
-                            --set-string image.tag="$IMAGE_TAG" \
-                            --wait --timeout 10m
-
-                        kubectl get pods -n dev
-                    '''
+                script {
+                    deployOKE('dev')
                 }
             }
         }
@@ -325,22 +388,8 @@ pipeline {
             }
 
             steps {
-                withCredentials([
-                    file(
-                        credentialsId: 'oke-prod-kubeconfig',
-                        variable: 'KUBECONFIG'
-                    )
-                ]) {
-                    sh '''
-                        helm upgrade --install prod "$HELM_CHART" \
-                            --namespace prod \
-                            --create-namespace \
-                            -f "$HELM_CHART/values-prod.yaml" \
-                            --set-string image.tag="$IMAGE_TAG" \
-                            --wait --timeout 10m
-
-                        kubectl get pods -n prod
-                    '''
+                script {
+                    deployOKE('prod')
                 }
             }
         }
