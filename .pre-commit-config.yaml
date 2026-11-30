@@ -1,0 +1,30 @@
+repos:
+  - repo: local
+    hooks:
+      - id: terraform-fmt
+        name: Terraform formatting
+        entry: terraform fmt -check -recursive terraform/
+        language: system
+        pass_filenames: false
+        files: ^terraform/
+
+      - id: tflint
+        name: TFLint
+        entry: bash -c 'tflint --recursive --chdir=terraform --config="$PWD/.tflint.hcl"'
+        language: system
+        pass_filenames: false
+        files: ^(terraform/|\.tflint\.hcl$)
+
+      - id: checkov
+        name: Checkov security scan
+        entry: checkov --directory terraform/ --framework terraform --compact --quiet
+        language: system
+        pass_filenames: false
+        files: ^terraform/
+
+      - id: helm-lint
+        name: Helm lint DEV and PROD
+        entry: bash -c 'helm lint helm/group107-app -f helm/group107-app/values-dev.yaml && helm lint helm/group107-app -f helm/group107-app/values-prod.yaml && helm lint helm/group107-app -f helm/group107-app/values-prod.yaml -f helm/group107-app/values-oke-prod.yaml'
+        language: system
+        pass_filenames: false
+        files: ^helm/
