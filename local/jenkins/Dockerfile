@@ -78,4 +78,13 @@ RUN curl -fsSL \
     -o /usr/local/bin/kind \
     && chmod +x /usr/local/bin/kind
 
+
+# kubectl for OCI OKE
+ARG OKE_KUBECTL_VERSION=1.36.4
+
+RUN curl -fsSL \
+    https://dl.k8s.io/release/v${OKE_KUBECTL_VERSION}/bin/linux/amd64/kubectl \
+    -o /usr/local/bin/kubectl-oke \
+    && chmod +x /usr/local/bin/kubectl-oke
+
 USER jenkins

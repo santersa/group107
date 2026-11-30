@@ -108,6 +108,49 @@ pipeline {
             }
         }
 
+        stage('OCI Authentication') {
+            when {
+                expression {
+                    params.DEPLOY_TARGET in ['OCIR', 'OKE']
+                }
+            }
+
+            steps {
+                withCredentials([
+                    file(
+                        credentialsId: 'oci-config',
+                        variable: 'OCI_CONFIG_SECRET'
+                    ),
+                    file(
+                        credentialsId: 'oci-api-key',
+                        variable: 'OCI_API_KEY_SECRET'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+                        umask 077
+
+                        OCI_TMP_DIR=$(mktemp -d)
+                        trap 'rm -rf "$OCI_TMP_DIR"' EXIT
+
+                        cp "$OCI_API_KEY_SECRET" "$OCI_TMP_DIR/api_key.pem"
+
+                        sed "s|^key_file=.*|key_file=$OCI_TMP_DIR/api_key.pem|" \
+                            "$OCI_CONFIG_SECRET" > "$OCI_TMP_DIR/config"
+
+                        chmod 600 "$OCI_TMP_DIR/config" \
+                                "$OCI_TMP_DIR/api_key.pem"
+
+                        oci os ns get \
+                            --config-file "$OCI_TMP_DIR/config" \
+                            --profile JENKINS
+
+                        echo "OCI authentication successful"
+                    '''
+                }
+            }
+        }
+
         stage('Publish to OCIR') {
             when {
                 expression {
