@@ -49,7 +49,7 @@ def deployOKE(String targetEnv) {
                     --password-stdin
 
                 # Kubernetes connectivity
-                kubectl-oke cluster-info
+                kubectl-oke get deployments -n "$TARGET_ENV"
 
                 # Configure image pull secret
                 bash scripts/create-ocir-secret.sh "$TARGET_ENV"
@@ -57,7 +57,6 @@ def deployOKE(String targetEnv) {
                 # Deploy application
                 helm upgrade --install "$TARGET_ENV" "$HELM_CHART" \
                     --namespace "$TARGET_ENV" \
-                    --create-namespace \
                     -f "$HELM_CHART/values-$TARGET_ENV.yaml" \
                     --set-string image.tag="$IMAGE_TAG" \
                     --wait --timeout 10m
