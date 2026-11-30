@@ -88,3 +88,9 @@ variable "db_storage_size_gb" {
   type    = number
   default = 20
 }
+
+variable "api_allowed_cidrs" {
+  description = "Trusted Kubernetes API client networks"
+  type        = set(string)
+  default     = []
+}

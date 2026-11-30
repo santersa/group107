@@ -203,3 +203,23 @@ resource "oci_core_network_security_group_security_rule" "workers_internet_outpu
     }
   }
 }
+
+resource "oci_core_network_security_group_security_rule" "api_client_input" {
+  for_each = var.api_allowed_cidrs
+
+  network_security_group_id = oci_core_network_security_group.this["api"].id
+
+  direction   = "INGRESS"
+  protocol    = "6"
+  source_type = "CIDR_BLOCK"
+  source      = each.value
+  stateless   = false
+  description = "Trusted Kubernetes API clients"
+
+  tcp_options {
+    destination_port_range {
+      min = 6443
+      max = 6443
+    }
+  }
+}

@@ -29,3 +29,9 @@ variable "subnet_cidrs" {
     private_database = string
   })
 }
+
+variable "api_allowed_cidrs" {
+  description = "Trusted CIDRs allowed to access the private Kubernetes API"
+  type        = set(string)
+  default     = []
+}
