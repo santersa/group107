@@ -90,6 +90,7 @@ pipeline {
             steps {
                 sh '''
                     docker build \
+                        --builder default \
                         --platform linux/amd64 \
                         -t "$IMAGE_NAME:$IMAGE_TAG" app/
                 '''
