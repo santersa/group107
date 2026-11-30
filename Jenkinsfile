@@ -12,6 +12,11 @@ pipeline {
     }
 
     parameters {
+        choice(
+            name: 'DEPLOY_TARGET',
+            choices: ['LOCAL', 'OCIR'],
+            description: 'Select deployment target'
+        )
         booleanParam(
             name: 'DEPLOY_PROD',
             defaultValue: false,
@@ -23,6 +28,11 @@ pipeline {
         IMAGE_NAME = 'group107-app'
         HELM_CHART = 'helm/group107-app'
         KIND_CLUSTER = 'group107'
+        OCIR_REGISTRY = 'fra.ocir.io'
+        OCIR_NAMESPACE = 'fruqpw79xfgt'
+        OCIR_DEV_REPO = 'group107/dev/app'
+        OCIR_PROD_REPO = 'group107/prod/app'
+        BUILDX_BUILDER = 'group107-builder'
     }
 
     stages {
@@ -97,7 +107,61 @@ pipeline {
             }
         }
 
+        stage('Publish to OCIR') {
+            when {
+                expression {
+                    params.DEPLOY_TARGET == 'OCIR'
+                }
+            }
+
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'ocir-credentials',
+                        usernameVariable: 'OCIR_USERNAME',
+                        passwordVariable: 'OCIR_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+
+                        export DOCKER_CONFIG="$(mktemp -d)"
+                        trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+
+                        printf '%s' "$OCIR_TOKEN" | docker login \
+                            "$OCIR_REGISTRY" \
+                            --username "$OCIR_USERNAME" \
+                            --password-stdin
+
+                        docker buildx create \
+                            --name "$BUILDX_BUILDER" \
+                            --driver docker-container \
+                            --use
+
+                        docker buildx inspect --bootstrap
+
+                        DEV_IMAGE="$OCIR_REGISTRY/$OCIR_NAMESPACE/$OCIR_DEV_REPO:$IMAGE_TAG"
+                        PROD_IMAGE="$OCIR_REGISTRY/$OCIR_NAMESPACE/$OCIR_PROD_REPO:$IMAGE_TAG"
+
+                        docker buildx build \
+                            --platform linux/amd64,linux/arm64 \
+                            --tag "$DEV_IMAGE" \
+                            --tag "$PROD_IMAGE" \
+                            --push app/
+
+                        docker buildx imagetools inspect "$DEV_IMAGE"
+                        docker buildx imagetools inspect "$PROD_IMAGE"
+                    '''
+                }
+            }
+        }
+
         stage('Load Image into Kind') {
+            when {
+                expression {
+                    params.DEPLOY_TARGET == 'LOCAL'
+                }
+            }
             steps {
                 sh '''
                     kind load docker-image \
@@ -108,6 +172,11 @@ pipeline {
         }
 
         stage('Deploy DEV') {
+            when {
+                expression {
+                    params.DEPLOY_TARGET == 'LOCAL'
+                }
+            }
             steps {
                 withCredentials([
                     file(
@@ -133,7 +202,7 @@ pipeline {
         stage('PROD Approval') {
             when {
                 expression {
-                    params.DEPLOY_PROD
+                    params.DEPLOY_TARGET == 'LOCAL' && params.DEPLOY_PROD
                 }
             }
 
@@ -148,7 +217,7 @@ pipeline {
         stage('Deploy PROD') {
             when {
                 expression {
-                    params.DEPLOY_PROD
+                    params.DEPLOY_TARGET == 'LOCAL' && params.DEPLOY_PROD
                 }
             }
 
