@@ -1,0 +1,18 @@
+deployment:
+  replicas: 1
+
+service:
+  spec:
+    type: LoadBalancer
+
+  annotations:
+    oci.oraclecloud.com/load-balancer-type: "lb"
+    oci.oraclecloud.com/security-rule-management-mode: "None"
+    service.beta.kubernetes.io/oci-load-balancer-internal: "false"
+    service.beta.kubernetes.io/oci-load-balancer-shape: "flexible"
+    service.beta.kubernetes.io/oci-load-balancer-shape-flex-min: "10"
+    service.beta.kubernetes.io/oci-load-balancer-shape-flex-max: "10"
+
+ingressClass:
+  enabled: true
+  isDefaultClass: false
