@@ -1,0 +1,6 @@
+apiVersion: v2
+name: group107-app
+description: GROUP107 demo application for OCI OKE
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

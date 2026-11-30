@@ -1,0 +1,18 @@
+{{- if and .Values.ingress.enabled .Values.ingress.tls.enabled }}
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "group107-app.fullname" . }}
+  labels:
+    {{- include "group107-app.labels" . | nindent 4 }}
+spec:
+  secretName: {{ .Values.ingress.tls.secretName }}
+
+  dnsNames:
+    - {{ .Values.ingress.host | quote }}
+
+  issuerRef:
+    name: {{ .Values.ingress.tls.issuerName }}
+    kind: {{ .Values.ingress.tls.issuerKind }}
+    group: cert-manager.io
+{{- end }}

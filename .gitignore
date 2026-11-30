@@ -29,3 +29,4 @@ kubeconfig
 
 # OS
 .DS_Store
+local/kind/kubeconfig

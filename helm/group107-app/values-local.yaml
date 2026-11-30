@@ -1,0 +1,6 @@
+image:
+  repository: group107-app
+  tag: local
+  pullPolicy: Never
+
+imagePullSecrets: []

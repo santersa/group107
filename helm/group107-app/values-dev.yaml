@@ -1,0 +1,30 @@
+environment: DEV
+
+replicaCount: 1
+
+image:
+  repository: fra.ocir.io/fruqpw79xfgt/group107/dev/app
+  tag: "1.0.0"
+
+imagePullSecrets:
+  - name: ocir-secret
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+ingress:
+  enabled: true
+  className: traefik
+  host: dev.group107.test
+
+  tls:
+    enabled: true
+    secretName: group107-dev-tls
+    issuerName: group107-dev-issuer
+    issuerKind: Issuer
+    createSelfSignedIssuer: true

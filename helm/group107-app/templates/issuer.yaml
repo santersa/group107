@@ -1,0 +1,8 @@
+{{- if and .Values.ingress.enabled .Values.ingress.tls.enabled .Values.ingress.tls.createSelfSignedIssuer }}
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ .Values.ingress.tls.issuerName }}
+spec:
+  selfSigned: {}
+{{- end }}

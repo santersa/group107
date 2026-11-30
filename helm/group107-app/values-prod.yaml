@@ -1,0 +1,30 @@
+environment: PROD
+
+replicaCount: 3
+
+image:
+  repository: fra.ocir.io/fruqpw79xfgt/group107/prod/app
+  tag: "1.0.0"
+
+imagePullSecrets:
+  - name: ocir-secret
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+ingress:
+  enabled: true
+  className: traefik
+  host: prod.group107.test
+
+  tls:
+    enabled: true
+    secretName: group107-prod-tls
+    issuerName: group107-prod-issuer
+    issuerKind: Issuer
+    createSelfSignedIssuer: true
