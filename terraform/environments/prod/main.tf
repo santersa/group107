@@ -52,3 +52,13 @@ module "database" {
   is_auto_scaling_enabled             = false
   is_auto_scaling_for_storage_enabled = false
 }
+
+module "registry" {
+  source = "../../modules/registry"
+
+  compartment_id  = var.compartment_id
+  project_name    = var.project_name
+  environment     = var.environment
+  repository_name = "app"
+}
+

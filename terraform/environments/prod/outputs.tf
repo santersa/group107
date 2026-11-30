@@ -41,3 +41,14 @@ output "database_private_endpoint" {
 output "database_private_ip" {
   value = module.database.private_endpoint_ip
 }
+
+output "registry_repository_id" {
+  description = "OCIR repository OCID"
+  value       = module.registry.repository_id
+}
+
+output "registry_repository_name" {
+  description = "OCIR repository name"
+  value       = module.registry.repository_name
+}
+
